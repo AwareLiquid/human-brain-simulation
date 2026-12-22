@@ -6,16 +6,18 @@ Part of the **AwareLiquid** bio-inspired AI research family (see [M1: MT-LNN](ht
 
 ---
 
-## Core result
+## Core result (updated 2026-12-23)
 
-Sparse spiking SNN (surrogate-gradient trained, long-tail + small-world + E/I masks derived from the real MaleCNS connectome) vs dense MLP:
+Sparse spiking SNN (surrogate-gradient trained, long-tail + E/I masks derived from the real MaleCNS connectome) vs dense MLP. The 24h auto-training run (504 jobs, 0 errors, 21 seeds per config) refreshed the canonical weights and found a higher-accuracy `hid1000 / density 10%` configuration; see [`auto_training/README.md`](auto_training/README.md) and release [`training-2026-12-18`](https://github.com/AwareLiquid/human-brain-simulation/releases/tag/training-2026-12-18).
 
-| Task | Dense MLP | Sparse SNN | Gap | Energy saved |
-|---|---|---|---|---|
-| MNIST (2-layer) | 98.32% | 96.84% | 1.5 pts | **105×** |
-| Fashion-MNIST | 87.56% | 87.17% | **0.4 pts** | **106×** |
+| Task | Dense MLP (documented) | Sparse SNN best (`hid1000_d10`) | Canonical (`hid800_d5`) |
+|---|---|---|---|
+| MNIST (2-layer) | 98.32% | **97.79%** (21-seed mean 97.61%) | 96.94% |
+| Fashion-MNIST | 87.56% | **88.01%** (21-seed mean 87.63%) | 86.99% |
 
-**Takeaway**: brain-inspired sparsity + event-driven spikes deliver **near-lossless accuracy at ~2 orders of magnitude lower energy**, and the gap keeps shrinking with training.
+Energy saving is a trade-off: under the repo's analytic 45nm CMOS model (vs the documented `784→800→10` dense MLP baseline), the best 10%-density models save **~45× (MNIST) / ~41× (Fashion-MNIST)**, while the canonical 5%-density models retain **~105× / ~108×**. These are model-based estimates, not hardware measurements.
+
+**Takeaway**: brain-inspired sparsity + event-driven spikes deliver near-lossless accuracy at up to ~2 orders of magnitude lower estimated energy; the new higher-density best models trade some of that energy advantage for another ~1 accuracy point.
 
 ---
 
@@ -28,7 +30,7 @@ A systematic investigation into whether the real connectome topology is a "natur
    - sparsity **0.09%**, long-tail degree distribution (scale-free, max/mean ≈ 75)
    - strong **small-worldness** (clustering 6.65× random, path length 2.39)
    - **E/I ratio 60/40**
-3. **Built**: a trainable sparse SNN from these laws → near-lossless accuracy at 105–106× energy savings.
+3. **Built**: a trainable sparse SNN from these laws → near-lossless accuracy at up to ~10²× estimated energy savings.
 
 ---
 
@@ -63,6 +65,7 @@ capability.py          Capability ceiling (larger training)
 full_train.py          Full-data MNIST training
 fashion_snn.py         Fashion-MNIST (harder task) bake-off
 EXPERIMENTS.md         Full experiment report (all result tables)
+auto_training/         24h unattended training driver, logs, and 504-job results
 download_data.py       Download all datasets
 ```
 
@@ -87,6 +90,9 @@ python bakeoff.py
 # 5. the headline result (trainable sparse SNN vs dense MLP)
 python full_train.py          # MNIST, full data
 python fashion_snn.py         # Fashion-MNIST, harder task
+
+# 6. 24h auto-training sweep (results.jsonl; checkpoints saved under checkpoints/auto/)
+python auto_training/run_training.py
 ```
 
 ---
